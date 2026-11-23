@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later AND CC-BY-SA-4.0
+ * Copyright (C) 2026 janavduraikkannan and Linguae contributors */
 /* ===================== ENGINE ===================== */
 /* Wörter's German sentence engine. Same shape as Palabras' Spanish engine: every sentence is a list of tokens
    ({la: the German word(s), alt, forms, lemma, concept, cids, vocab, why}), plus English versions and other

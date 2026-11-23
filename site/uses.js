@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later AND CC-BY-SA-4.0
+ * Copyright (C) 2026 janavduraikkannan and Linguae contributors */
 /* ---------- German: the rest of the course's form uses, for the identify-the-use tab ----------
    Loaded after js/usemode.js (the language name, LANG_NAME, is in site/config.js). The Konjunktiv II uses start from the course's own k2 and k2wenn
    generators and tag the one verb that shows the use. */

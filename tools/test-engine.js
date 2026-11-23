@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later
+ * Copyright (C) 2026 janavduraikkannan and Linguae contributors */
 // node tools/test-engine.js [samples per topic] [topic id]
 const E=require('../site/engine.js');const N=+process.argv[2]||200,only=process.argv[3];
 let bad=0;const show=+process.env.SHOW||3;

@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later
+ * Copyright (C) 2026 janavduraikkannan and Linguae contributors */
 const E=require('../site/engine.js');
 const mk=(id)=>{for(;;){const q=E.makeQuestion(new Set([id]));if(!q.form)return q}};
 function tryA(q,ans,label){const g=E.gradeLatin(q,ans);const ex=g.ok?[]:E.explainDE(q,ans);console.log(`${label.padEnd(10)} ${q.display}  ⟵  "${ans}"  → ${JSON.stringify(g)}${ex.length?'\n           '+ex.join('\n           '):''}`)}

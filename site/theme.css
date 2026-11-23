@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later
+ * Copyright (C) 2026 janavduraikkannan and Linguae contributors */
 /* Wörter's colours: the accent colours and level colours, light and dark. Everything else is in css/main.css. */
 :root{
   --accent:#4F6B3A; --accent-ink:#FFF6E8; --accent-shadow:#2C3F20; --accent2:#8A4B14; --accent2-ink:#FFFFFF; --brand:#8A4B14;

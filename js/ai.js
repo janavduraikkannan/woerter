@@ -69,6 +69,8 @@ async function detectKey(key,choice){
 /* Gemini: free-tier models are often briefly overloaded (503) or out of their own per-model quota (429), so one request
    walks through the key's Flash models (newest first) and the site keeps using whichever one answered. */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* The provider, model, raw reply and any thinking text of the newest successful AI reply. Only used if a student chooses to send a report (js/report.js). */
+let AI_TRACE=null;
 async function geminiChat(s,messages){
   const P=PROVIDERS.gemini,sys=messages.filter(m=>m.role==='system').map(m=>m.content).join('\n\n');
   const contents=messages.filter(m=>m.role!=='system').map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
@@ -88,8 +90,9 @@ async function geminiChat(s,messages){
       let r;try{r=await aiFetch(P.base+'/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{...aiHeaders(P,s.key),'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal})}
       catch(e){clearTimeout(tm);if(e.name==='AbortError'){lastStatus=503;lastTxt='timed out';break}throw new Error(P.name+' could not be reached')}
       clearTimeout(tm);
-      if(r.ok){const j=await r.json(),t=(((j.candidates||[])[0]||{}).content?.parts||[]).filter(x=>!x.thought&&x.text).map(x=>x.text).join('');
+      if(r.ok){const j=await r.json(),pp=((j.candidates||[])[0]||{}).content?.parts||[],t=pp.filter(x=>!x.thought&&x.text).map(x=>x.text).join('');
         if(!t){lastStatus=0;lastTxt='empty reply';break}
+        AI_TRACE={provider:P.name,model,raw:t,thinking:pp.filter(x=>x.thought&&x.text).map(x=>x.text).join('')};
         s.st.model=model;s.st.cfg[model]=cfg;s.st.cands=order.filter(m=>m!==model&&!drop.has(m));
         if(model!==order[0])lsSet('verba-gmodel-'+keyTag(s.key),model);return t}
       lastStatus=r.status;try{lastTxt=await r.text()}catch(e){lastTxt=''}
@@ -128,6 +131,8 @@ async function chatWith(s,messages,retry=true,temp=true){
     throw new Error(P.name+' error '+r.status)}
   const j=await r.json();
   if(P.native==='gemini')return(((j.candidates||[])[0]||{}).content?.parts||[]).filter(x=>!x.thought&&x.text).map(x=>x.text).join('');
-  if(P.native)return(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
-  return String(((j.choices||[])[0]||{}).message?.content||'').replace(/<think>[\s\S]*?<\/think>/gi,'').trim();
+  if(P.native){const t=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');AI_TRACE={provider:P.name,model:s.st.model,raw:t,thinking:(j.content||[]).filter(b=>b.type==='thinking').map(b=>b.thinking||'').join('')};return t}
+  const msg=((j.choices||[])[0]||{}).message||{},raw=String(msg.content||'');
+  AI_TRACE={provider:P.name,model:s.st.model,raw,thinking:String(msg.reasoning_content||msg.reasoning||'')};
+  return raw.replace(/<think>[\s\S]*?<\/think>/gi,'').trim();
 }

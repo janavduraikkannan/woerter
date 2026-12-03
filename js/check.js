@@ -24,7 +24,7 @@ let busy=false;
 async function checkT(){
   if(busy)return;
   const inp=$('qbody').querySelector('input.full'),e2l=q.mode==='e2l',prev=stats.streak,cur=q;
-  let r=e2l?gradeLatin(q,inp.value):gradeEnglish(q,inp.value),aiR=null,aiErr='';
+  let r=e2l?gradeLatin(q,inp.value):gradeEnglish(q,inp.value),aiR=null,aiErr='';const r0=r;
   inp.disabled=true;
   if(!r.ok&&!r.empty&&!r.essential){
     busy=true;$('check').disabled=true;moodTok++;setFelix('thinking');$('feedback').innerHTML=`<li>Checking with ${esc(aiName())}…</li>`;
@@ -41,9 +41,12 @@ async function checkT(){
   if(r.ai)li=`<li class="ok"><b class="ok">Correct.</b>${why} The site's version: ${model}</li>`;
   else li=resultLine(r,model,why,order,e2l,inp);
   if(q.leaked&&r.ok)li=`<li class="mac"><b class="mac">Correct, but not counted.</b> Your answer was right, but a question you asked before answering was too leading, so this one doesn't count toward your score.${why} ${model}</li>`;
-  else if(q.leaked){li=li.replace(/<br><button class="btn quiet" id="override">[^<]*<\/button>/,'');li+=`<li class="bad"><b class="bad">This sentence also counts as wrong</b> because one of your questions before answering was too leading.</li>`;}
+  else if(q.leaked){li+=`<li class="bad"><b class="bad">This sentence also counts as wrong</b> because one of your questions before answering was too leading.</li>`;}
   $('feedback').innerHTML=li;checked=true;$('check').textContent='Next sentence';$('check').focus();score();renderChat();
-  const o=$('override');if(o)o.addEventListener('click',()=>{stats.right++;stats.streak=prev+1;o.remove();react('ok');score()});
+  // The old "Count my answer as correct" button is gone for good (an older site/language.js may still draw it): wrong answers get "Report a problem" instead (js/report.js).
+  const o=$('override');if(o)o.remove();
+  q.rep={builtin:r0,ai:aiR,aiErr,counted:counts,feedback:$('feedback').innerText};
+  if(!r.ok&&!r.empty&&typeof reportButton==='function')reportButton($('feedback').querySelector('li'),cur);
   addXC();if(!q.xc)showTopic();
 }
 $('qbody').addEventListener('click',e=>{

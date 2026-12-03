@@ -8,8 +8,8 @@ const ctxOf=q=>{const e2l=q.mode==='e2l',vocab=[...new Set(q.tokens.map(t=>t.voc
   return{e2l,src:q.choice?q.line+' ('+q.cite+')':e2l?cap(q.en)+q.end:q.latin,model:q.choice?q.answer:e2l?q.latin:cap(q.en)+q.end,vocab}};
 async function aiGrade(q,answer){
   const c=ctxOf(q);
-  if(typeof localFirst==='function'&&localFirst(q)){try{return await LAI.grade({...c,topic:q.topic&&q.topic.id},answer)}catch(e){if(!activeSlots().length)throw new Error('the local AI could not grade this: '+(e.message||'unknown error'))}}
-  const t=await aiChat(gradeMessages(c,answer));
+  if(typeof localFirst==='function'&&localFirst(q)){try{q.aiTrace={provider:'AI on this device'};return await LAI.grade({...c,topic:q.topic&&q.topic.id},answer)}catch(e){if(!activeSlots().length)throw new Error('the local AI could not grade this: '+(e.message||'unknown error'))}}
+  AI_TRACE=null;const t=await aiChat(gradeMessages(c,answer));q.aiTrace=AI_TRACE?{...AI_TRACE,reply:t}:{reply:t};
   const j=parseJ(t);return{ok:j.correct===true,reason:String(j.reason||'')};
 }
 // thinking is never picked by the AI: the site shows it while waiting for an AI reply.

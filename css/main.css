@@ -320,6 +320,17 @@ input.full:focus,.askrow input:focus{box-shadow:3px 3px 0 var(--line2)}
 .acct-btn .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
 .acct-btn.on .dot{background:var(--ok)}
 dialog.acct{border:2px solid var(--line2);border-radius:12px;box-shadow:6px 6px 0 var(--line2);color:var(--ink);max-width:min(520px,calc(100vw - 32px));padding:22px 24px}
+dialog.settingsdlg,dialog.reportdlg{max-width:min(560px,calc(100vw - 24px));width:100%}
+dialog.settingsdlg .setrow{display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer;line-height:1.4}
+dialog.settingsdlg .setrow input{width:auto;margin-top:4px;accent-color:var(--accent2);flex:none}
+dialog.reportdlg p{margin:8px 0}
+dialog.reportdlg textarea{width:100%;font:inherit;background:var(--surface2);border:2px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--ink);margin:6px 0 8px;resize:vertical}
+dialog.reportdlg .repdet{margin:6px 0}
+dialog.reportdlg .repdet summary{cursor:pointer;font-weight:800;color:var(--accent2)}
+dialog.reportdlg pre{background:var(--surface2);border:2px solid var(--line);border-radius:8px;padding:10px;max-height:240px;overflow:auto;font-size:.78rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}
+dialog.reportdlg .msg.ok{color:var(--ok);font-weight:800}
+dialog.reportdlg .msg.bad{color:var(--bad);font-weight:800}
+dialog.reportdlg .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 dialog.acct::backdrop{background:rgba(30,25,20,.45)}
 dialog.acct h2{font-family:var(--display);margin:0 0 6px;font-size:1.5rem}
 dialog.acct .keybox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.05rem;letter-spacing:.04em;background:var(--surface2);border:2px dashed var(--line2);border-radius:8px;padding:10px 12px;word-break:break-all;margin:10px 0}

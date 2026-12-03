@@ -84,7 +84,7 @@ function resultLine(r,model,why,order,e2l,inp){
   else if(r.ok)li=`<li class="mac"><b class="ok">Correct</b>, <b class="mac">but check the umlauts.</b> With every umlaut: ${model}</li>`;
   else if(r.essential&&r.formal)li=`<li class="bad"><b class="bad">Incorrect: the capital letter matters here.</b> <span class="la">${esc(r.essential.join(', '))}</span> means “they” or “she”; formal “you” is <span class="la">Sie</span>, with a capital S. The answer is ${model}</li>`;
   else if(r.essential)li=`<li class="bad"><b class="bad">Incorrect: the umlaut matters here.</b> <span class="la">${esc(r.essential.join(', '))}</span> is a different word or form. The answer is ${model}</li>`;
-  else{const notes=e2l&&!r.empty?explainDE(q,inp.value):[];li=`<li class="bad"><b class="bad">${r.empty?'No answer given.':'Incorrect.'}</b>${why}${why?'<br>':' '}One correct answer: ${model}${order}${notes.length?'<ul class="why">'+notes.map(n=>'<li>'+n+'</li>').join('')+'</ul>':''}${r.empty?'':'<br><button class="btn quiet" id="override">Count my answer as correct</button>'}</li>`;}
+  else{const notes=e2l&&!r.empty?explainDE(q,inp.value):[];li=`<li class="bad"><b class="bad">${r.empty?'No answer given.':'Incorrect.'}</b>${why}${why?'<br>':' '}One correct answer: ${model}${order}${notes.length?'<ul class="why">'+notes.map(n=>'<li>'+n+'</li>').join('')+'</ul>':''}</li>`;}
   return li;
 }
 /* js/check.js: typing helpers in the answer box and the question box, and the letter buttons */

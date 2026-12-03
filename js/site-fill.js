@@ -15,7 +15,7 @@
     courseSelect:()=>'<select id="bCourse" aria-label="Course"><option value="">All courses</option>'+LEVELS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')+`<option value="done">Finished ${LANG_NAME}</option></select>`,
     nav:()=>HTML.nav, boardTitle:()=>HTML.boardTitle, heroP:()=>HTML.heroP, heroBubble:()=>HTML.heroBubble, usesTab:()=>HTML.usesTab,
     chartsTitle:()=>HTML.chartsTitle, usesHead:()=>HTML.usesHead, macLabel:()=>HTML.macLabel, macHint:()=>HTML.macHint,
-    credits:()=>HTML.credits, limit:()=>HTML.limit
+    credits:()=>HTML.credits
   };
   const val=k=>{const i=k.indexOf(':');return i<0?FILL[k]():FILL[k.slice(0,i)](k.slice(i+1))};
   document.querySelectorAll('template[data-s]').forEach(t=>{t.outerHTML=val(t.dataset.s)});

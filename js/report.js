@@ -104,6 +104,7 @@ function settingsDialog(){
   <label class="setrow"><input type="checkbox" id="setReports"><span><b>Show the “Report a problem” button</b> when an answer is marked wrong</span></label>
   <p class="hint">With this on, you get the choice to send a copy of one question to the person who runs ${esc(SITE.name)}, so they can find and fix mistakes. It is on by default only so that you have that choice: <b>nothing is ever sent unless you press “Send report” and confirm</b>. Turn it off and the button never appears.</p>
   <p class="hint" id="setSaved"></p>`;
+  const ai=$('aiDet');if(ai){ai.hidden=false;d.querySelector('#setSaved').before(ai)} // everything about AI lives here, in the AI dropdown (markup is in index.html so js/keys.js can find it)
   document.body.appendChild(d);
   $('setClose').addEventListener('click',()=>d.close());
   $('setReports').addEventListener('change',e=>{store.set('reports',e.target.checked);settingsUI()});

@@ -47,7 +47,7 @@ const TXT={
 };
 /* pieces of index.html (filled in by js/site-fill.js) */
 const HTML={
-  nav:"<a class=\"brand\" href=\"./\" aria-label=\"Wörter home\"><svg class=\"gi\" aria-hidden=\"true\"><use href=\"#gi-castle\"/></svg><b class=\"lw\" data-en=\"words\">Wörter</b><span>Deutsch</span></a><a class=\"langsw alllang\" href=\"../linguae/\" title=\"Linguae: every language site, with one account\">All languages</a><a class=\"langsw\" href=\"../verba/\" title=\"Same account, separate XP: practice Latin on Verba\">Latin ↗</a><a class=\"langsw\" href=\"../palabras/\" title=\"Same account, separate XP: practice Spanish on Palabras\">Spanish ↗</a>",
+  nav:"<a class=\"brand\" href=\"./\" aria-label=\"Wörter home\"><svg class=\"gi\" aria-hidden=\"true\"><use href=\"#gi-castle\"/></svg><b class=\"lw\" data-en=\"words\">Wörter</b><span>Deutsch</span></a>",
   boardTitle:"German leaderboard",
   heroP:"Sentences built fresh from German I through AP German. Earn XP, keep your streak alive, and ask Fröhlix when you're stuck.",
   heroBubble:"<span class=\"lw\" tabindex=\"0\" data-en=\"hello!\">Hallo</span>! I'm <span class=\"lw\" tabindex=\"0\" data-en=\"my name (from fröhlich, cheerful)\">Fröhlix</span>, Fēlix's German cousin. Pick some topics and <span class=\"lw\" tabindex=\"0\" data-en=\"let's go!\">los geht's!</span>",

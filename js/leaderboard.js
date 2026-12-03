@@ -90,7 +90,7 @@ function boardFields(){
     disp:on?String(p.disp||'').trim().slice(0,24):'',handle,hid,name:on&&nvis?name:'',nvis:on&&name?nvis:'',school:on?school:'',course:on?(LANG?myCourse():(p.course||'')):'',
     pic,img:pic.startsWith('u:')?p.img:'',bio:on?String(p.bio||'').trim().slice(0,200):'',motto:on?String(p.motto||'').trim().slice(0,80):'',banner:on&&/^(c:[a-z]{2,10}|p:[a-z0-9-]{1,24})$/.test(p.banner)?p.banner:''};
 }
-async function readMine(pid){const d=await fsGet(SITE.board+'/'+pid);if(!d){board.n=-1;board.hid='';board.handle=''}else{board.n=d.n;board.hid=d.hid||'';board.handle=d.handle||''}}
+async function readMine(pid){const d=await fsGet(SITE.board+'/'+pid);if(!d){board.n=-1;board.hid='';board.handle=''}else{board.n=d.n;board.hid=d.hid||'';board.handle=d.handle||''}try{acctBtnUI()}catch(e){}}
 async function pushBoard(){
   if(!acct.key||!acctReady())return;
   if(board.busy){board.again=true;return}
@@ -112,7 +112,7 @@ async function pushBoard(){
         const old=await fsGet('handles/'+board.hid).catch(()=>null),other=await fsGet(SITE.otherBoard+'/'+pid).catch(()=>null);
         if(old&&old.owner===pid&&!(other&&other.hid===board.hid))writes.push({delete:DOCN('handles/'+board.hid)})}
       const r=await fetch(FS()+':commit'+qk(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes})});
-      if(r.ok){board.n=n;board.sig=sig;board.hid=f.hid;board.handle=f.handle;board.err='';usernameChanged(f.hid);break}
+      if(r.ok){board.n=n;board.sig=sig;board.hid=f.hid;board.handle=f.handle;board.err='';try{acctBtnUI()}catch(e){}usernameChanged(f.hid);break}
       board.n=null; // another device may have updated first, or someone grabbed the username a moment ago: read again and retry once
       if(attempt)board.err=r.status===403?'The leaderboard refused your update. Its security rules may not be published yet.':'Updating your leaderboard entry failed ('+r.status+').';
     }

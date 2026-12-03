@@ -4,7 +4,7 @@
 /* ---------- Accounts: a personal account key, synced through Firebase Firestore ---------- */
 var ACCOUNTS={projectId:'verba-791ca',apiKey:''}; // Firebase project; a web API key is optional (access is governed by firestore.rules)
 var SYNC_KEYS=[...GLOBAL_KEYS,...LANG_KEYS];
-var acct={key:'',timer:null,last:null,busy:false};
+var acct={key:'',timer:null,last:null,busy:0};
 try{acct.key=localStorage.getItem('verba-account')||''}catch(e){}
 const acctReady=()=>!!ACCOUNTS.projectId;
 const B32='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -72,16 +72,16 @@ function refreshFromStore(){
   tFocus.clear();store.get('tFocus',[]).forEach(id=>selected.has(id)&&tFocus.add(id));tFocusUI();
   bFrames.clear();store.get('bFrames',[]).forEach(x=>bFrames.add(x));bIngs.clear();store.get('bIngs',[]).forEach(x=>bIngs.add(x));bFocus.clear();store.get('bFocus',[]).forEach(x=>(bFrames.has(x)||bIngs.has(x))&&bFocus.add(x));focusUI();
   document.querySelectorAll('#frames input').forEach(b=>b.checked=bFrames.has(b.value));document.querySelectorAll('#ings input').forEach(b=>b.checked=bIngs.has(b.value));
-  $('per').value=store.get('per','2');$('limit').checked=store.get('limit',SITE.limitDefault);$('prov').value=store.get('prov','auto');
-  advanced=store.get('keyadv',false);keysUI(true);
+  $('per').value=store.get('per','2');
+  keysUI(true);
   try{settingsUI()}catch(e){} // the reports switch in Settings (js/report.js)
   try{if($('acct').open&&!$('profBody').contains(document.activeElement))profUI()}catch(e){}
   const m0=document.querySelector(`input[name=mode][value=${store.get('mode','e2l')}]`);if(m0)m0.checked=true;
   sync();
 }
 function acctDirty(k){if(!acct.key||!acctReady()||!(SYNC_KEYS.includes(k)||k==='aikeys')||acct.pulling)return;clearTimeout(acct.timer);acct.timer=setTimeout(pushNow,2500)}
-async function pushNow(){if(!acct.key||!acctReady())return;try{const remote=await cloudGet(acct.key);await cloudPut(acct.key,mergeOut(remote,localData()));acct.last=new Date();acct.err=''}catch(e){acct.err=e.message}acctUI();try{pushBoard()}catch(e){}}
-async function pullNow(){if(!acct.key||!acctReady())return;acct.pulling=true;try{const d=await cloudGet(acct.key);if(d)applyRemote(d);acct.last=new Date();acct.err=''}catch(e){acct.err=e.message}acct.pulling=false;acctUI()}
+async function pushNow(){if(!acct.key||!acctReady())return;acct.busy=(acct.busy||0)+1;acctBtnUI();try{const remote=await cloudGet(acct.key);await cloudPut(acct.key,mergeOut(remote,localData()));acct.last=new Date();acct.err=''}catch(e){acct.err=e.message}acct.busy--;acctUI();try{pushBoard()}catch(e){}}
+async function pullNow(){if(!acct.key||!acctReady())return;acct.pulling=true;acct.busy=(acct.busy||0)+1;acctBtnUI();try{const d=await cloudGet(acct.key);if(d)applyRemote(d);acct.last=new Date();acct.err=''}catch(e){acct.err=e.message}acct.pulling=false;acct.busy--;acctUI()}
 async function makeAccount(){const k=newKey();await cloudPut(k,localData());acct.key=k;try{localStorage.setItem('verba-account',k)}catch(e){}acct.last=new Date();acct.err='';acctUI();profUI();pushBoard();return k}
 async function signInWithKey(k){ // shared by every "log in" path: the account key is what opens the account
   const d=await cloudGet(k);if(!d)throw new Error('No account uses that key. Check for typos.');

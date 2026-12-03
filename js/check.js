@@ -30,7 +30,10 @@ async function checkT(){
     busy=true;$('check').disabled=true;moodTok++;setFelix('thinking');$('feedback').innerHTML=`<li>Checking with ${esc(aiName())}…</li>`;
     try{aiR=await aiGrade(q,inp.value.trim())}catch(e){aiErr=e.message||'the AI could not be reached'}
     busy=false;$('check').disabled=false;if(cur!==q)return;
-    if(aiR&&aiR.ok)r={ok:true,ai:true};
+    if(aiR&&aiR.ok){
+      const imp=impliedOf(q,e2l,inp.value,aiR.implied),typ=aiR.typo?{words:[],kind:'typo',note:aiR.typo}:null;
+      r={ok:true,ai:true,implied:imp||typ};
+    }
   }
   const counts=r.ok&&!q.leaked;
   inp.classList.add(counts?'ok':r.ok&&q.leaked?'leak':'bad');stats.total++;if(counts)stats.right++;stats.streak=counts?prev+1:0;if(counts)award();
@@ -38,7 +41,8 @@ async function checkT(){
   const model=`<span class="la">${esc(e2l?q.latin:cap(q.en)+q.end)}</span>`,order=e2l?TXT.anyOrder:'';
   const why=aiR&&aiR.reason?`<br>${latH(aiR.reason)}`:aiErr?`<br>The AI check failed (${esc(aiErr)}), so only the built-in checker ran.`:'';
   let li;
-  if(r.ai)li=`<li class="ok"><b class="ok">Correct.</b>${why} The site's version: ${model}</li>`;
+  if(r.ai&&r.implied)li=impliedLine(r,model,'');
+  else if(r.ai)li=`<li class="ok"><b class="ok">Correct.</b>${why} The site's version: ${model}</li>`;
   else li=resultLine(r,model,why,order,e2l,inp);
   if(q.leaked&&r.ok)li=`<li class="mac"><b class="mac">Correct, but not counted.</b> Your answer was right, but a question you asked before answering was too leading, so this one doesn't count toward your score.${why} ${model}</li>`;
   else if(q.leaked){li+=`<li class="bad"><b class="bad">This sentence also counts as wrong</b> because one of your questions before answering was too leading.</li>`;}

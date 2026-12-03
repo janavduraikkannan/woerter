@@ -3,20 +3,21 @@
 /* ---------- Practice: starting, showing each new sentence, and the score line ----------
    The charts beside the sentence (buildCharts, renderCharts) and prep() are in site/language.js. */
 async function tryStart(){
-  $('keymsg').textContent='';store.set('prov',$('prov').value);
+  $('keymsg').textContent='';
   const list=activeSlots(),L=slots.find(x=>x.local),local=!!(L&&L.on&&LAI.usable());
   if(local&&!list.length){start();return}
-  if(!list.length){$('keymsg').textContent=advanced?'Add a key, or turn one back on, under Edit keys.':'Paste an AI API key first. Tap ⓘ for keys that work.';if(!advanced)$('key').focus();return;}
+  if(!list.length){$('keymsg').textContent='Add an AI key, or turn one on, in Settings (the gear), under AI.';return;}
   if(!list.some(s=>s.st)){$('startbtn').disabled=true;$('startbtn').textContent=list.length>1?'Checking keys…':'Checking key…';
     let ok=false,last=null;
-    try{for(let i=0;i<list.length&&!ok;i++){const s=list[i];try{await useSlot(s);s.err='';ok=true}catch(e){last=e;s.err=e.message||'failed';if(advanced)keyNotice(s,e,list[i+1])}}}
+    try{for(let i=0;i<list.length&&!ok;i++){const s=list[i];try{await useSlot(s);s.err='';ok=true}catch(e){last=e;s.err=e.message||'failed';keyNotice(s,e,list[i+1])}}}
     finally{$('startbtn').textContent='Start practice';sync();keysUI()}
     if(!ok&&local){start();return}
-    if(!ok){$('keymsg').textContent=advanced&&list.length>1?'None of your keys worked. '+(last.message||''):(last&&last.message?last.message+'.':'Could not reach the AI provider.');return}}
+    if(!ok){$('keymsg').textContent=list.length>1?'None of your keys worked. '+(last.message||''):(last&&last.message?last.message+'.':'Could not reach the AI provider.');return}}
   start();
 }
 function start(){
-  store.set('mode',modeSel());store.set('limit',$('limit').checked);setLimit($('limit').checked);
+  store.set('mode',modeSel());{const o3=selected.has('d3'),o45=selected.has('d45'),f12=selected.has('d12')||selected.has('d1')||selected.has('d2')||!(o3||o45);
+  setLimit(!(o3||o45),(f12?'12':'')+(o3?'3':'')+(o45?'45':''))} // noun declensions follow the declension topics; 1st/2nd when none is picked
   stats.right=stats.total=stats.streak=0;
   $('start').hidden=true;$('bar').hidden=true;$('drill').hidden=false;window.scrollTo(0,0);next();
 }

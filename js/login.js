@@ -112,10 +112,16 @@ function bindPwSet(px,done){
     $(px+'Go').disabled=true;msg('Saving… (this takes a second)');
     try{await setPasswordLogin(u,pw);msg(`Saved! You can now log in on any device with @${board.handle} and your password.`,'ok');done&&done()}catch(e){msg(e.message,'bad')}finally{if($(px+'Go'))$(px+'Go').disabled=false}};
 }
+/* The Account square in the top row: "Register" when signed out; otherwise the username and a dot (green synced, red sync problem, spinner while syncing). */
+function acctBtnUI(){
+  const b=$('acctbtn'),on=!!acct.key,name=(window.board&&board.handle)||'',st=!on?'off':acct.busy>0?'sync':acct.err?'bad':'ok';
+  b.dataset.state=st;{const g=$('kguide');if(g)g.hidden=on} // "Start onboarding" stays on screen until there is an account
+  b.setAttribute('aria-label',on?`Account${name?' '+name:''}: ${{sync:'syncing',bad:'problem syncing',ok:'synced'}[st]}`:'Register or log in');
+  b.title=on?({sync:'Syncing…',bad:acct.err||'There is a problem syncing',ok:'Synced'+(acct.last?' at '+acct.last.toLocaleTimeString():'')}[st]):'Make a free account, or log in';
+}
 function acctUI(force){
   try{keysUI()}catch(e){}
-  $('acctbtn').classList.toggle('on',!!acct.key);$('acctlbl').textContent=acct.key?'Synced':'Account';
-  $('acctbtn').setAttribute('aria-label',acct.key?'Account: synced':'Account: not signed in');
+  acctBtnUI();
   if(!$('acct').open)return;
   const B=$('acctBody');
   if(!force&&((B.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')||($('lgForm')&&$('lgForm').innerHTML)))return; // don't wipe a form someone is using
@@ -131,7 +137,9 @@ function acctUI(force){
       <hr><h3 class="ph">Password <span class="opt">optional</span></h3>
       ${lg?`<p>You can log in on any device with your username <b>@${esc(board.handle||lg.hid)}</b> and your password.</p>
         <div class="row"><button class="btn quiet" id="lgChange">Change password</button><button class="btn quiet" id="lgRemove">Turn off password login</button></div><div id="lgForm"></div><p class="msg" id="lgMsg"></p>`
-      :`${acct.loginLost?'<p class="warnline">Your username changed, so your old password was switched off. Set it again below.</p>':''}<p>Set a password so you can log in with your username instead of typing your account key.</p><div class="row"><button class="btn quiet" id="lgAdd">Set a password</button></div><div id="lgForm"></div><p class="msg" id="lgMsg"></p>`}`;
+      :`${acct.loginLost?'<p class="warnline">Your username changed, so your old password was switched off. Set it again below.</p>':''}<p>Set a password so you can log in with your username instead of typing your account key.</p><div class="row"><button class="btn quiet" id="lgAdd">Set a password</button></div><div id="lgForm"></div><p class="msg" id="lgMsg"></p>`}
+      <hr><h3 class="ph">Onboarding</h3><div class="row"><button class="btn quiet" id="kRevisit" type="button">Revisit onboarding</button></div>`;
+    $('kRevisit').onclick=()=>{$('acct').close();openOnb(0)};
     $('kcopy').onclick=async()=>{try{await navigator.clipboard.writeText(showKey(acct.key));$('kmsg').className='msg ok';$('kmsg').textContent='Copied!'}catch(e){$('kmsg').textContent='Select the key above and copy it.'}};
     $('ksync').onclick=async()=>{$('kmsg').textContent='Syncing…';await pullNow();await pushNow()};
     $('kout').onclick=()=>{if(!confirm('Log out on this browser? Make sure you have your account key (or your username and password) first.'))return;acct.key='';board.pidFor='';board.pid='';board.hid='';board.handle='';try{localStorage.removeItem('verba-account')}catch(e){}acctUI(true);profUI()};

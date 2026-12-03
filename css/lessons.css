@@ -3,7 +3,7 @@
 /* Lessons mode. Every colour comes from the site's own theme, so this file is the same on every practice site.
    --accent2 marks history notes and footnotes, --accent marks endings, --gold marks tips, --ok and --bad mark results. */
 #paneLessons{margin-top:18px;padding-bottom:calc(var(--barh,220px) + 24px)}
-#bar.lsbar fieldset,#bar.lsbar .go,#bar.lsbar label:has(#limit){display:none}
+#bar.lsbar>*{display:none}
 .lstop{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
 .lstop>div{flex:1 1 300px;min-width:0}
 .lstop .intro{margin:0 0 8px;color:var(--muted);max-width:62ch}

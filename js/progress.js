@@ -8,8 +8,8 @@ function hud(){
   const xp=store.get('xp',0),n=rankLv(xp),r=RANKS[Math.min(n,RANKS.length)-1],pct=Math.round(100*(xp-lvlXP(n))/(lvlXP(n+1)-lvlXP(n)));
   const d=store.get('days',{last:'',count:0}),y=today(new Date(Date.now()-864e5));
   $('hudDays').textContent=(d.last===today()||d.last===y)?d.count:0;
-  $('hudLv').textContent='Lv '+n;$('hudRank').innerHTML=`${LWS(r[0],r[1])}<small>${r[1]}</small>`;$('hudXP').textContent=xp;
-  $('hudBar').style.width=pct+'%';$('hudBarWrap').setAttribute('aria-valuenow',pct);
+  $('hudLv').textContent=n;$('hudRank').innerHTML=LWS(r[0],r[1]);$('hudXP').textContent=xp;
+  $('hudLevel').setAttribute('aria-label',`Level ${n}, ${r[1]}. ${pct}% of the way to level ${n+1}. See all ranks.`);
 }
 function toast(mood,text){const t=document.createElement('div');t.className='toast';t.innerHTML=`<img src="${faceImg(mood)}" alt=""><span>${latH(text)}</span>`;(document.querySelector('dialog[open]')||document.body).appendChild(t);if(typeof t.showPopover==='function'){t.setAttribute('popover','manual');t.classList.add('popt');try{t.showPopover()}catch(e){}}setTimeout(()=>t.remove(),3300)}
 function boom(big){try{if(window.confetti)confetti({particleCount:big?160:60,spread:big?100:60,origin:{y:big?.35:.7},disableForReducedMotion:true,colors:SITE.confetti})}catch(e){}}

@@ -89,6 +89,3 @@ function route(){
 }
 addEventListener('hashchange',route);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('paged')&&!document.querySelector('dialog[open]')){const b=$('pvBack');if(b)b.click()}});
-(function(){const x=document.querySelector('.topbar .xp');x.classList.add('golink');x.setAttribute('role','link');x.tabIndex=0;x.title='See all ranks and how XP works';
-  const go=()=>{page.inside=true;location.hash='ranks'};x.addEventListener('click',go);x.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})})();
-document.querySelectorAll('.topbar .hud>.chip').forEach(c=>{if(c.querySelector('#hudDays')){c.classList.add('golink');c.addEventListener('click',()=>{page.inside=true;location.hash='ranks'})}});

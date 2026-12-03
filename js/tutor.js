@@ -10,7 +10,7 @@ async function aiGrade(q,answer){
   const c=ctxOf(q);
   if(typeof localFirst==='function'&&localFirst(q)){try{q.aiTrace={provider:'AI on this device'};return await LAI.grade({...c,topic:q.topic&&q.topic.id},answer)}catch(e){if(!activeSlots().length)throw new Error('the local AI could not grade this: '+(e.message||'unknown error'))}}
   AI_TRACE=null;const t=await aiChat(gradeMessages(c,answer));q.aiTrace=AI_TRACE?{...AI_TRACE,reply:t}:{reply:t};
-  const j=parseJ(t);return{ok:j.correct===true,reason:String(j.reason||'')};
+  const j=parseJ(t);return{ok:j.correct===true,reason:String(j.reason||''),implied:j.correct===true&&typeof j.implied==='string'?j.implied.trim():'',typo:j.correct===true&&typeof j.typo==='string'?j.typo.trim():''};
 }
 // thinking is never picked by the AI: the site shows it while waiting for an AI reply.
 const FACES={...MOODS,thinking:'waiting for the AI'};

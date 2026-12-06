@@ -294,7 +294,9 @@ async function lsAskChat(l,past,question,onLive){
   if(localMsgFirst()){try{return await LAI.askLesson(l,past,question,onLive)}catch(e){if(!messageSlots().length)throw e}}
   const sys=PERSONA+`You are tutoring an English-speaking high school student who is reading a ${LANG_NAME} lesson. `+LS_TRUTH+"Answer the newest question clearly in 2 to 6 short sentences, in terms of this lesson. Assume the student knows the earlier lessons, and do not teach later material unless asked. If the student asks you to answer a practice question for them, guide them to it first. "+lsOlderRule+"Reply only with JSON: {\"reply\": \"your answer\", \"older\": null or \"lesson id\", \"mood\": \"one of the expressions\"}.";
   const hist=past.map((x,i)=>`Q${i+1}: ${x.q}\nA${i+1}: ${x.a}`).join('\n')||'(none)';
-  const t=await aiChat([{role:'system',content:sys},{role:'user',content:`${lsBase(l)}\n\nThe student's recent mistakes in this lesson:\n${lsMissText()}\n\nEarlier conversation:\n${hist}\n\nNewest question: ${question}`}],{noGonka:true});
+  let t;
+  try{t=await aiChat([{role:'system',content:sys},{role:'user',content:`${lsBase(l)}\n\nThe student's recent mistakes in this lesson:\n${lsMissText()}\n\nEarlier conversation:\n${hist}\n\nNewest question: ${question}`}],{noGonka:true,local:false})}
+  catch(e){if(localMsgOk())return LAI.askLesson(l,past,question,onLive);throw e} // keys blocked or refused: the local AI answers instead
   try{const j=parseJ(t);return{a:String(j.reply||''),older:typeof j.older==='string'?j.older.trim():null,mood:MOODS[j.mood]?j.mood:'happy',latin:cleanG(j.latin)}}catch(e){return{a:t.trim(),mood:'happy',older:null}}
 }
 

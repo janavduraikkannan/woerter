@@ -47,10 +47,8 @@ async function checkT(){
   if(q.leaked&&r.ok)li=`<li class="mac"><b class="mac">Correct, but not counted.</b> Your answer was right, but a question you asked before answering was too leading, so this one doesn't count toward your score.${why} ${model}</li>`;
   else if(q.leaked){li+=`<li class="bad"><b class="bad">This sentence also counts as wrong</b> because one of your questions before answering was too leading.</li>`;}
   $('feedback').innerHTML=li;checked=true;$('check').textContent='Next sentence';$('check').focus();score();renderChat();
-  // The old "Count my answer as correct" button is gone for good (an older site/language.js may still draw it): wrong answers get "Report a problem" instead (js/report.js).
+  // The old "Count my answer as correct" button is gone for good (an older site/language.js may still draw it).
   const o=$('override');if(o)o.remove();
-  q.rep={builtin:r0,ai:aiR,aiErr,counted:counts,feedback:$('feedback').innerText};
-  if(!r.ok&&!r.empty&&typeof reportButton==='function')reportButton($('feedback').querySelector('li'),cur);
   addXC();if(!q.xc)showTopic();
 }
 $('qbody').addEventListener('click',e=>{

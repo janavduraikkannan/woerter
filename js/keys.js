@@ -34,21 +34,28 @@ async function useSlot(s){if(s.st)return;s.st=await detectKey(s.key.trim(),s.pro
 // Student messages (noGonka) never use Gonka Broker.
 const isGonka=s=>(s.st&&s.st.prov==='gonka')||s.prov==='gonka'||(!s.st&&guessProv(s.key.trim())[0]==='gonka');
 const messageSlots=()=>activeSlots().filter(s=>!isGonka(s));
+/* If no key can be used (the network blocks the AI company, the key is refused, or none is on), the local AI answers instead,
+   when it is on and downloaded. Callers that handle the local AI themselves pass {local:false}. */
+const localSlot=()=>{const s=slots.find(x=>x.local);return s&&s.on&&LAI.usable()?s:null};
 async function aiChat(messages,opts={}){
-  const list=opts.noGonka?messageSlots():activeSlots();
-  if(!list.length&&opts.noGonka)throw new Error('add an AI key, or turn on Use the local AI for messages under Settings, AI, Edit keys');
-  if(!list.length)throw new Error('no AI key is on; add one or turn one back on under Settings, AI, Edit keys');
+  const list=opts.noGonka?messageSlots():activeSlots(),canLocal=opts.local!==false&&!!localSlot();
+  if(!list.length){
+    if(canLocal)return LAI.ask(messages,900);
+    if(opts.noGonka)throw new Error('add an AI key, or turn on Use the local AI for messages under Settings, AI, Edit keys');
+    throw new Error('no AI key is on; add one or turn one back on under Settings, AI, Edit keys');
+  }
   let last;
   for(let i=0;i<list.length;i++){const s=list[i];
     try{await useSlot(s);const t=await chatWith(s,messages);s.err='';kStatus();return t}
-    catch(e){last=e;s.err=e.message||'failed';keyNotice(s,last,list[i+1]);kStatus()}}
+    catch(e){last=e;s.err=e.message||'failed';keyNotice(s,last,list[i+1],canLocal);kStatus()}}
+  if(canLocal){try{return await LAI.ask(messages,900)}catch(e){last=e}}
   throw new Error(list.length>1?`all ${list.length} keys failed (last: ${last.message})`:last.message);
 }
-function keyNotice(s,e,nextS){
+function keyNotice(s,e,nextS,local){
   const n=slots.indexOf(s)+1;
   let el=document.querySelector(`.knote[data-id="${s.id}"]`);
   if(!el){el=document.createElement('div');el.className='knote';el.dataset.id=s.id;el.setAttribute('role','alert');$('knotes').appendChild(el)}
-  el.innerHTML=`<img src="${faceImg('shocked')}" alt=""><div><b>Key ${n} · ${esc(provName(s))} failed.</b> ${esc(e.message||'Unknown error')}. ${nextS?`Switched to key ${slots.indexOf(nextS)+1} · ${esc(provName(nextS))} for this request. Key ${n} will be tried first again next time.`:'There are no more keys to try.'}
+  el.innerHTML=`<img src="${faceImg('shocked')}" alt=""><div><b>Key ${n} · ${esc(provName(s))} failed.</b> ${esc(e.message||'Unknown error')}. ${nextS?`Switched to key ${slots.indexOf(nextS)+1} · ${esc(provName(nextS))} for this request. Key ${n} will be tried first again next time.`:local?'The local AI on this device answered instead. Key '+n+' will be tried first again next time.':'There are no more keys to try.'}
     <div class="row"><button class="kbtn" data-a="off">Turn key ${n} off</button><button class="kbtn" data-a="keep">Keep trying it</button></div></div>`;
   el.querySelector('[data-a=off]').onclick=()=>{s.on=false;saveKeys();keysUI(true);el.remove();toast('cheeky',`Key ${n} is off. Turn it back on any time under Settings, AI, Edit keys.`)};
   el.querySelector('[data-a=keep]').onclick=()=>el.remove();
@@ -85,23 +92,7 @@ function keysUI(full){
 }
 
 /* the key bar, the advanced key list and its buttons */
-// The relay switch sits with the other key options; it is added here so every site's index.html stays the same.
-function relayUI(){const c=$('kRelay');if(c)c.checked=relayOn()}
-function setRelay(on){lsSet('verba-relay',!!on);relayUI();const n=document.querySelector('.knote[data-id="relay"]');if(n)n.remove()}
-function relayNotice(){
-  const box=$('knotes');if(!box||document.querySelector('.knote[data-id="relay"]'))return;
-  const el=document.createElement('div');el.className='knote';el.dataset.id='relay';el.setAttribute('role','status');
-  el.innerHTML=`<img src="${faceImg('happy')}" alt=""><div><b>New: the ${esc(SITE.name)} AI relay.</b> AI requests, including your AI key, now go through a small server run for ${esc(SITE.name)} (on Cloudflare), which passes them to the AI company without saving them. It can help on networks that block AI sites. You can switch it off any time under Settings, AI.
-    <div class="row"><button class="kbtn" data-a="on">Keep it on</button><button class="kbtn" data-a="off">Turn it off</button></div></div>`;
-  el.querySelector('[data-a=on]').onclick=()=>setRelay(true);
-  el.querySelector('[data-a=off]').onclick=()=>{setRelay(false);toast('happy','The relay is off. AI requests now go straight from your browser to the AI company.')};
-  box.appendChild(el);
-}
 function setupKeys(){
-  if(!$('kRelay')&&$('kRemAl')){const l=document.createElement('label');l.id='kRelayl';
-    l.title='On: AI requests, with your key, pass through the '+SITE.name+' relay on Cloudflare, which saves nothing. Off: they go straight from your browser to the AI company.';
-    l.innerHTML='<input type="checkbox" id="kRelay"> Send AI requests through the '+esc(SITE.name)+' relay';$('kRemAl').after(l);
-    $('kRelay').addEventListener('change',e=>setRelay(e.target.checked));relayUI()}
   $('kRemB').addEventListener('change',e=>{keyRemB=e.target.checked;lsSet('verba-keys-browser',keyRemB);saveKeys()});
   $('kRemA').addEventListener('change',e=>{keyRemA=e.target.checked;lsSet('verba-keys-account',keyRemA);try{pushNow()}catch(x){}});
   const open=()=>{$('keysdlg').showModal();renderKeys()};

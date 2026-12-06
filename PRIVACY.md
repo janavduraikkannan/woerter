@@ -1,12 +1,12 @@
 # Wörter Privacy Statement
 
-*Last updated: December 3, 2026 (optional “Report a problem” button added)*
+*Last updated: December 6, 2026 (AI relay and “Report a problem” button removed)*
 
 This page explains, as plainly as possible, what information Wörter stores, where it goes, and who can see it. Wörter is a free practice site made by a student for high school German classes, and one of four sister sites: [Verba](https://janavduraikkannan.github.io/verba/) (Latin), [Palabras](https://janavduraikkannan.github.io/palabras/) (Spanish), [Mots](https://janavduraikkannan.github.io/mots/) (French) and [Wörter](https://janavduraikkannan.github.io/woerter/) (German). It is not run by a company, a school or a school district.
 
 ## Our honest promise
 
-Wörter keeps as little about you as it can, and tells you plainly about everything it does keep. **Wörter cannot promise that anything you give it is private or secure.** Wörter has no database server of its own (only a small relay that passes AI requests along without saving them, and a small counter that saves an anonymous visitor count (see [Counting visitors](#counting-visitors)), and a small inbox that saves a question only when you choose to report it (see [Reporting a problem](#reporting-a-problem-optional))), no staff, and no way to encrypt your data. Your practice happens in your own browser. If you choose to make an account or join the leaderboard, that information is stored with Google Firebase, is not encrypted, and can be seen by the site's owner and, for leaderboard information, by anyone. Other companies you connect to through Wörter, such as the AI company that checks your answers, have their own privacy policies, and Wörter cannot make any promises about what they do. **Only give Wörter information you would be comfortable with anyone seeing.** Never type your address, your phone number or other personal details into Wörter, and never use a password for Wörter that you use anywhere else.
+Wörter keeps as little about you as it can, and tells you plainly about everything it does keep. **Wörter cannot promise that anything you give it is private or secure.** Wörter has no database server of its own (only a small counter that saves an anonymous visitor count, described under [Counting visitors](#counting-visitors)), no staff, and no way to encrypt your data. Your practice happens in your own browser. If you choose to make an account or join the leaderboard, that information is stored with Google Firebase, is not encrypted, and can be seen by the site's owner and, for leaderboard information, by anyone. Other companies you connect to through Wörter, such as the AI company that checks your answers, have their own privacy policies, and Wörter cannot make any promises about what they do. **Only give Wörter information you would be comfortable with anyone seeing.** Never type your address, your phone number or other personal details into Wörter, and never use a password for Wörter that you use anywhere else.
 
 ## At a glance
 
@@ -14,15 +14,13 @@ Wörter keeps as little about you as it can, and tells you plainly about everyth
 | --- | --- | --- |
 | Your progress and settings (without an account) | Only in your browser | Only you, on that browser |
 | A random visitor ID (to count visitors) | Your browser. The counter keeps only a scrambled copy of it, with the date and the site name | The site's owner, as totals and charts |
-| Your AI key (not saved) | Nowhere; it is only used while the page is open | The AI company it belongs to. With the relay on, it also passes through the Wörter relay, which doesn't save it |
+| Your AI key (not saved) | Nowhere; it is only used while the page is open | The AI company it belongs to |
 | Your AI key (saved to this browser) | Your browser, as plain text | Anyone who can use your browser |
 | Your AI key (saved to your account) | Google Firebase, as plain text | Anyone with your account key, and the site's owner |
 | Your account (progress, settings, full profile) | Google Firebase, not encrypted | Anyone with your account key or your username and password, and the site's owner |
 | Your password (only if you set one) | Nowhere; only a scrambled, one-way form is kept | No one |
 | Your leaderboard entry and public profile | Google Firebase, public | **Anyone on the internet** |
-| A question you choose to report (only if you press “Send report”) | A small database on Cloudflare, for up to 90 days | The site's owner |
-| Whether the “Report a problem” button is shown | Your browser, and your account if you have one | Only you, and the site's owner if it is in your account |
-| Sentences, your answers and your questions to Fröhlix | Sent to the AI company you chose (through the Wörter relay, unless you switch it off) | That company, under its own policy. The relay passes them along without saving them |
+| Sentences, your answers and your questions to Fröhlix | Sent straight from your browser to the AI company you chose | That company, under its own policy |
 
 ## What Wörter stores
 
@@ -32,8 +30,7 @@ Wörter saves these in your browser's local storage, on your device only:
 
 - Your XP, level, daily and weekly streaks, and the date you started.
 - Your chosen topics, exercise settings, sentence-builder choices and light or dark mode.
-- Whether you've finished the welcome tour, and whether you've switched the AI relay off.
-- Whether the “Report a problem” button is shown (`verba.reports`, on unless you turn it off in Settings; the practice sites share this setting).
+- Whether you've finished the welcome tour.
 - Your AI key or keys and their order, **only if** you tick "Remember key(s) on this browser." They are stored as plain text.
 - Your account key, if you have signed in on this browser.
 - Your profile details, if you have filled any in.
@@ -47,7 +44,7 @@ Wörter does not use cookies, advertising, or tracking of what you do. It does k
 Accounts are optional. An account is one document in Google Firebase (Cloud Firestore), named after your account key. It contains:
 
 - Your progress: XP, streaks and the date you started.
-- Your settings: topics, exercise choices, sentence-builder choices and whether the “Report a problem” button is shown. If your browser and your account disagree about that last one, your account's choice is used.
+- Your settings: topics, exercise choices and sentence-builder choices.
 - Your whole profile, including your first and last name if you entered them, even if you chose not to show your name on the leaderboard.
 - Your AI key or keys, **only if** you tick "Save key(s) to my account." They are stored as plain text.
 
@@ -103,24 +100,9 @@ To learn how many people use the practice sites (Verba, Palabras, Mots and Wört
 
 The counter's code is public in the Verba repository ([stats/worker.js](https://github.com/janavduraikkannan/verba/blob/main/stats/worker.js)) for anyone to check.
 
-## Reporting a problem (optional)
-
-When an answer is marked wrong, Wörter shows a **Report a problem with this question** button. It lets you send a copy of that one question to the person who runs Wörter, so they can look at it and fix mistakes in the grading, the sentences or the vocabulary.
-
-- **Nothing is sent unless you choose to send it.** Pressing the button only opens a window that says what will be sent and shows the exact data. Nothing leaves your browser until you press **Send report** in that window. Wörter never sends a report by itself, in the background, or for any question you didn't choose.
-- **Why the button is on by default.** The button is on for everyone only so that you have the *choice* to report. Having it on does not send anything. If it were off by default, nobody would ever be given that choice. You can turn the button off at any time with the gear (Settings) at the top of the page. The setting is saved in your browser, and in your account if you have one; if the two disagree, your account's choice is used. With the button off, it never appears.
-- **What is sent.** The sentence and its words, the vocabulary shown, the topic, your answer, the site's answer, how Wörter's built-in checker and the AI graded your answer (including the AI's explanation and its own reply, with any “thinking” text the AI company sends back), the feedback you were shown, any questions you asked Fröhlix about that sentence and Fröhlix's replies, the optional note you type, the site's name and the time it arrives. **Anything you type in your answer, in a question to Fröhlix or in the note is sent too, so don't type personal details.** The window shows all of it before you send.
-- **What is never sent.** Your name, username, account key, password, AI keys, profile, XP or leaderboard entry, and your browser or device details. Wörter doesn't save your IP address (see below).
-- **Where it goes.** To a small database run for the practice sites on **Cloudflare Workers (D1)**. The Worker uses your IP address for a moment, only to limit how many reports one place can send, and does not save it. Cloudflare runs the computers it works on and may keep basic request logs, such as your IP address. [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/)
-- **Who can read it.** Only the site's owner, on a private page. Reports are not public and are not linked to your account.
-- **How long it is kept.** Reports are deleted automatically after 90 days, and the owner deletes each one sooner once it has been dealt with. Because a report isn't linked to you, you can't ask for one report to be found and removed afterwards.
-- **No other use.** The owner reads reports only to find and fix mistakes.
-
-The inbox's code is public in the Verba repository ([reports/worker.js](https://github.com/janavduraikkannan/verba/blob/main/reports/worker.js)) for anyone to check.
-
 ## What the site's owner can see
 
-The owner of Wörter runs the Firebase project and can see **everything stored in it**: every account (including full names and any AI keys saved to accounts), every leaderboard entry, and every username. The owner can also read every question a student chose to report (see [Reporting a problem](#reporting-a-problem-optional)). The owner cannot see what is only in your browser, cannot see AI keys you haven't saved to an account, and does not receive your conversations with Fröhlix. The relay's code passes AI requests and AI keys along without saving or logging them. In principle the owner could change that code, so the code is public in the Verba repository ([relay/worker.js](https://github.com/janavduraikkannan/verba/blob/main/relay/worker.js)) for anyone to check.
+The owner of Wörter runs the Firebase project and can see **everything stored in it**: every account (including full names and any AI keys saved to accounts), every leaderboard entry, and every username. The owner cannot see what is only in your browser, cannot see AI keys you haven't saved to an account, and does not receive your conversations with Fröhlix.
 
 The owner will not sell your information or use it for anything except running Wörter. Because Wörter is a free project run by one student, it cannot offer the protections a company or school system can.
 
@@ -132,13 +114,7 @@ Wörter relies on other companies to work. When your browser talks to them, they
 
 - **GitHub** hosts the website and may keep visitor logs, including IP addresses. [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
 - **Google Firebase (Cloud Firestore)** stores accounts, the leaderboard and usernames, and may keep request logs. [Firebase privacy](https://firebase.google.com/support/privacy) · [Google Privacy Policy](https://policies.google.com/privacy)
-- **Cloudflare Workers** runs the visitor counter (see [Counting visitors](#counting-visitors)) and the report inbox (see [Reporting a problem](#reporting-a-problem-optional)), and may keep basic request logs. [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/)
-
-### The Wörter AI relay
-
-When the relay is on (it is unless you switch it off), your browser sends each AI request, including your AI key, to a small program run for Wörter on **Cloudflare Workers**. The relay forwards the request to the AI company and passes the answer straight back. It only accepts requests from the practice sites at janavduraikkannan.github.io, only forwards them to the AI companies listed below, and does not save or log the request, the answer or your key. Cloudflare runs the computers it works on and may keep basic request logs, such as your IP address. [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/)
-
-To stop using the relay, untick "Send AI requests through the Wörter relay" under the AI key box. Your browser then talks to the AI company directly. If the relay ever stops working, your browser also falls back to talking to the AI company directly.
+- **Cloudflare Workers** runs the visitor counter (see [Counting visitors](#counting-visitors)), and may keep basic request logs. [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/)
 
 ### Things the page loads
 
@@ -148,7 +124,7 @@ To stop using the relay, untick "Send AI requests through the Wörter relay" und
 
 ### AI companies
 
-When an answer needs checking or you ask Fröhlix a question, your browser sends that sentence, the correct answer, the vocabulary, your answer, your question and your earlier questions about that sentence **to the AI company whose key you entered**, through the Wörter relay unless you switch it off. The relay passes them along without saving them, so Wörter never keeps these requests. Only the company you chose receives them, and it may store them, review them or use them to improve its products, depending on its policy and on whether you use a free plan. **Free plans often allow more use of your data.**
+When an answer needs checking or you ask Fröhlix a question, your browser sends that sentence, the correct answer, the vocabulary, your answer, your question and your earlier questions about that sentence **to the AI company whose key you entered**, straight from your browser, so Wörter never keeps these requests. Only the company you chose receives them, and it may store them, review them or use them to improve its products, depending on its policy and on whether you use a free plan. **Free plans often allow more use of your data.**
 
 | Company | Privacy policy |
 | --- | --- |
@@ -187,7 +163,6 @@ Wörter is meant for high school German students.
 
 - **In your browser:** clear this site's data in your browser settings.
 - **Visitor count:** clearing this site's data gives you a new random ID. The counter never keeps your browser's ID, only a scrambled copy, so it cannot find your records afterwards and they cannot be deleted one by one.
-- **Reported questions:** they delete themselves after 90 days. They aren't linked to you, so they can't be looked up and removed one by one.
 - **On the leaderboard:** turn the leaderboard off in your account settings. This clears your profile from the public entry.
 - **Your password login:** click "Turn off password login" in the Account window. This switches off the login record.
 - **Your account and leaderboard entry:** you can't delete these yourself from the site. Ask the site's owner to delete them. Don't post your account key publicly to do this.

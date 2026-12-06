@@ -8,7 +8,7 @@ Part of **[Linguae](https://janavduraikkannan.github.io/linguae/)**, the home pa
 
 Wörter is the German sister site of [Verba](https://janavduraikkannan.github.io/verba/) (Latin) and [Palabras](https://janavduraikkannan.github.io/palabras/) (Spanish). It builds fresh German sentences from the topics you pick, then has you translate the whole sentence, English to German or German to English. It checks your answer, tells you exactly what went wrong (a wrong case or ending, a missing umlaut, the verb in the wrong place), and lets you ask Fröhlix, an AI tutor, questions about the grammar along the way.
 
-> **Privacy, in short:** Wörter does not keep your practice on a server: it runs in your browser, and your AI requests and AI key go to the AI company you chose, through the Wörter relay (a small Cloudflare Worker that saves nothing; you can switch it off), and nothing else about you is saved anywhere unless you make an account (apart from an anonymous visitor count: a scrambled random ID, never tied to your account or anything you do, and a single question only if you press Send report on it, which is optional). If you do, your account and anything you put on the leaderboard are stored with Google Firebase, are **not encrypted**, and **are not private**. Read the full [Privacy Statement](PRIVACY.md) before making an account.
+> **Privacy, in short:** Wörter does not keep your practice on a server: it runs in your browser, and your AI requests and AI key go straight to the AI company you chose, and nothing else about you is saved anywhere unless you make an account (apart from an anonymous visitor count: a scrambled random ID, never tied to your account or anything you do). If you do, your account and anything you put on the leaderboard are stored with Google Firebase, are **not encrypted**, and **are not private**. Read the full [Privacy Statement](PRIVACY.md) before making an account.
 
 ## What it does
 
@@ -24,7 +24,6 @@ Wörter is the German sister site of [Verba](https://janavduraikkannan.github.io
 - **Charts for each sentence** (articles, adjective endings, pronouns, prepositions, the tenses it uses) and a vocabulary list, shown by default and easy to hide.
 - **Sie optional.** du and ihr are always used; tick "Use Sie" to practice the formal you too.
 - **XP, levels and streaks**, from Schüler to Legende, and a Kranz for finishing AP German.
-- **Report a problem.** When an answer is marked wrong, a button lets you send that one question, with details the owner needs to fix it, to the person who runs the site. Nothing is sent unless you press Send report. The button is on by default only so you have the choice, and the gear (Settings) turns it off.
 
 ## Accounts are shared with Verba and Palabras
 

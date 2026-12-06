@@ -21,18 +21,6 @@ const PROVIDERS={
 };
 // Anthropic accepts calls straight from a web page only with its explicit browser-access header.
 const aiHeaders=(P,key)=>P.native==='anthropic'?{'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:P.native==='gemini'?{'x-goog-api-key':key}:{Authorization:'Bearer '+key};
-/* AI relay: when it's on (the default, which the user can switch off), AI requests go through the sites' Cloudflare Worker
-   (source: relay/worker.js in the verba repo). It forwards the user's own key to the AI company and passes the reply back
-   unchanged, without saving either. If the relay itself fails, the request goes straight to the AI company instead. */
-const AI_RELAY='https://verba-relay.janav-durai.workers.dev';
-const relayOn=()=>!!AI_RELAY&&lsGet('verba-relay',true)!==false;
-async function aiFetch(url,opts={}){
-  if(relayOn()){
-    try{const r=await fetch(AI_RELAY+'/?u='+encodeURIComponent(url),opts);if(r.headers.get('X-Verba-Relay')!=='error')return r}
-    catch(e){if(e&&e.name==='AbortError')throw e}
-  }
-  return fetch(url,opts);
-}
 // Rank Gemini models: the always-newest Flash alias first, then stable Flash by version (newest first), then previews, then Flash-Lite.
 function geminiRank(ids){
   const ver=i=>parseFloat((i.match(/gemini-(\d+(?:\.\d+)?)/)||[,'0'])[1]);
@@ -42,18 +30,18 @@ function geminiRank(ids){
 async function tryProvider(id,key){
   const P=PROVIDERS[id],h=aiHeaders(P,key);
   const url=c=>/^https?:/.test(c)?c:P.base+c;
-  let r;try{r=await aiFetch(url(P.check||'/models'),{headers:h})}catch(e){throw new Error(`Couldn't reach ${P.name} from this page`)}
+  let r;try{r=await fetch(url(P.check||'/models'),{headers:h})}catch(e){throw new Error(`Couldn't reach ${P.name} from this page`)}
   if(r.status===401||r.status===403||r.status===400)throw new Error(`${P.name} did not accept that key`);
   if(!r.ok)throw new Error(`${P.name} returned error ${r.status}`);
   let ids=[];
   try{if(P.native==='gemini')ids=((await r.json()).models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>String(m.name).replace(/^models\//,''));
-    else if(P.listFromCheck)ids=P.listFromCheck(await r.json());else{const lr=(P.check&&!P.native)?await aiFetch(P.base+'/models',{headers:h}):r;ids=((await lr.json()).data||[]).map(m=>String(m.id).replace(/^models\//,''));}}catch(e){}
+    else if(P.listFromCheck)ids=P.listFromCheck(await r.json());else{const lr=(P.check&&!P.native)?await fetch(P.base+'/models',{headers:h}):r;ids=((await lr.json()).data||[]).map(m=>String(m.id).replace(/^models\//,''));}}catch(e){}
   if(P.freeOnly)ids=ids.filter(i=>i.endsWith(':free'));
   ids=ids.filter(i=>!P.skip.test(i));
   if(P.native==='gemini'){const c=geminiRank(ids);if(!c.includes(P.fallback))c.push(P.fallback);return{prov:id,model:c[0],cands:c.slice(1)}}
   const model=P.prefer.map(x=>ids.find(i=>i.includes(x))).find(Boolean)||ids[0]||P.fallback;
   if(P.verifyChat){ // the model list doesn't need a key, so make sure this one works (costs one token)
-    let v;try{v=await aiFetch(P.base+'/chat/completions',{method:'POST',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'user',content:'Hi'}],max_tokens:1})})}catch(e){throw new Error(`Couldn't reach ${P.name} from this page`)}
+    let v;try{v=await fetch(P.base+'/chat/completions',{method:'POST',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'user',content:'Hi'}],max_tokens:1})})}catch(e){throw new Error(`Couldn't reach ${P.name} from this page`)}
     if(v.status===401||v.status===403)throw new Error(`${P.name} did not accept that key`);
     if(v.status===402)throw new Error(`${P.name} says the account is out of credit`);
   }
@@ -69,8 +57,6 @@ async function detectKey(key,choice){
 /* Gemini: free-tier models are often briefly overloaded (503) or out of their own per-model quota (429), so one request
    walks through the key's Flash models (newest first) and the site keeps using whichever one answered. */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-/* The provider, model, raw reply and any thinking text of the newest successful AI reply. Only used if a student chooses to send a report (js/report.js). */
-let AI_TRACE=null;
 async function geminiChat(s,messages){
   const P=PROVIDERS.gemini,sys=messages.filter(m=>m.role==='system').map(m=>m.content).join('\n\n');
   const contents=messages.filter(m=>m.role!=='system').map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
@@ -87,12 +73,11 @@ async function geminiChat(s,messages){
       const body={contents,generationConfig:cfg};if(sys)body.systemInstruction={parts:[{text:sys}]};
       // A model that hasn't answered in 20 seconds is treated as stuck, and the next model is tried.
       const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
-      let r;try{r=await aiFetch(P.base+'/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{...aiHeaders(P,s.key),'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal})}
+      let r;try{r=await fetch(P.base+'/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{...aiHeaders(P,s.key),'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal})}
       catch(e){clearTimeout(tm);if(e.name==='AbortError'){lastStatus=503;lastTxt='timed out';break}throw new Error(P.name+' could not be reached')}
       clearTimeout(tm);
       if(r.ok){const j=await r.json(),pp=((j.candidates||[])[0]||{}).content?.parts||[],t=pp.filter(x=>!x.thought&&x.text).map(x=>x.text).join('');
         if(!t){lastStatus=0;lastTxt='empty reply';break}
-        AI_TRACE={provider:P.name,model,raw:t,thinking:pp.filter(x=>x.thought&&x.text).map(x=>x.text).join('')};
         s.st.model=model;s.st.cfg[model]=cfg;s.st.cands=order.filter(m=>m!==model&&!drop.has(m));
         if(model!==order[0])lsSet('verba-gmodel-'+keyTag(s.key),model);return t}
       lastStatus=r.status;try{lastTxt=await r.text()}catch(e){lastTxt=''}
@@ -119,7 +104,7 @@ async function chatWith(s,messages,retry=true,temp=true){
   else if(P.native){body={model:s.st.model,max_tokens:1024,messages:messages.filter(m=>m.role!=='system')};if(sys)body.system=sys;if(temp)body.temperature=0;}
   else{body={model:s.st.model,messages};if(temp)body.temperature=0;}
   const path=P.native==='gemini'?'/models/'+encodeURIComponent(s.st.model)+':generateContent':P.native?'/messages':'/chat/completions';
-  let r;try{r=await aiFetch(P.base+path,{method:'POST',headers:{...aiHeaders(P,s.key),'Content-Type':'application/json'},body:JSON.stringify(body)})}
+  let r;try{r=await fetch(P.base+path,{method:'POST',headers:{...aiHeaders(P,s.key),'Content-Type':'application/json'},body:JSON.stringify(body)})}
   catch(e){throw new Error(P.name+' could not be reached')}
   if(r.status===429)throw new Error(P.name+' hit a rate or spending limit');
   if(r.status===401||r.status===403)throw new Error(P.name+' refused the key');
@@ -131,8 +116,7 @@ async function chatWith(s,messages,retry=true,temp=true){
     throw new Error(P.name+' error '+r.status)}
   const j=await r.json();
   if(P.native==='gemini')return(((j.candidates||[])[0]||{}).content?.parts||[]).filter(x=>!x.thought&&x.text).map(x=>x.text).join('');
-  if(P.native){const t=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');AI_TRACE={provider:P.name,model:s.st.model,raw:t,thinking:(j.content||[]).filter(b=>b.type==='thinking').map(b=>b.thinking||'').join('')};return t}
+  if(P.native){const t=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');return t}
   const msg=((j.choices||[])[0]||{}).message||{},raw=String(msg.content||'');
-  AI_TRACE={provider:P.name,model:s.st.model,raw,thinking:String(msg.reasoning_content||msg.reasoning||'')};
   return raw.replace(/<think>[\s\S]*?<\/think>/gi,'').trim();
 }

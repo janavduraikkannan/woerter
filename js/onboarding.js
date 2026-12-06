@@ -4,11 +4,11 @@
 /* ---------- Optional onboarding: the site's cat explains privacy, accounts and how the site works ---------- */
 const ONB_PRIV=`<div class="onbtri">
   <section class="ok"><h3>Private</h3><ul>
-    <li>Your AI key, unless you choose to save it. ${SITE.name} never stores it: it goes from your browser to the AI company, passing through the ${SITE.name} relay (a small server on Cloudflare that saves nothing) unless you switch the relay off.</li>
+    <li>Your AI key, unless you choose to save it. ${SITE.name} never stores it: it goes straight from your browser to the AI company.</li>
     <li>Without an account, your progress stays in this browser only.</li></ul></section>
   <section class="maybe"><h3>Up to other companies</h3><ul>
-    <li>On this device, the local AI grades your translations and answers your messages, and they stay here. If you use an AI key, the sentence, your answer and your question go to that AI company, and what they keep is up to their privacy policy. If the local AI’s two checks disagree and you have no key on, that exercise and your answer go through the ${SITE.name} relay to Gonka Broker to settle it.</li>
-    <li>GitHub hosts this site, Google Firebase stores accounts, and Cloudflare runs the relay. They may keep basic logs, like your IP address.</li></ul></section>
+    <li>On this device, the local AI grades your translations and answers your messages, and they stay here. If you use an AI key, the sentence, your answer and your question go to that AI company, and what they keep is up to their privacy policy. If the local AI’s two checks disagree, your AI key settles it if you have one on; otherwise a third check runs on this device.</li>
+    <li>GitHub hosts this site, Google Firebase stores accounts, and Cloudflare runs the visitor counter. They may keep basic logs, like your IP address.</li></ul></section>
   <section class="no"><h3>Not private</h3><ul>
     <li>The leaderboard and anything you put in your profile can be seen by other people.</li>
     <li>Account data isn’t encrypted: anyone with your account key can open it, and the site’s owner can see it.</li>
@@ -71,7 +71,7 @@ function onbAcctStep(){
   const ra=$('onbRemA');if(ra)ra.onchange=e=>{keyRemA=e.target.checked;lsSet('verba-keys-account',keyRemA);try{pushNow()}catch(x){}keysUI()};
 }
 function onbLoggedIn(){onb.login=false;$('onbFelix').src=onbFace('delighted');onbGo(ONB.length-2);$('onbSay').innerHTML=latH(TXT.helloAgain+' You’re logged in. All set!')}
-function onbDone(){lsSet(SITE.id+'-onboarded',true);if(lsGet('verba-relay',null)===null)lsSet('verba-relay',relayOn());if($('onb').open)$('onb').close()}
+function onbDone(){lsSet(SITE.id+'-onboarded',true);if($('onb').open)$('onb').close()}
 function openOnb(i=0){$('onb').showModal();onbGo(i);$('onbNext').focus()}
 // First visit: one question. Onboarding is optional and stays available from the Start onboarding button.
 function askOnb(){
@@ -80,17 +80,16 @@ function askOnb(){
   document.body.appendChild(d);d.addEventListener('cancel',e=>e.preventDefault());d.showModal();
   const fin=()=>{d.close();d.remove()};
   d.querySelector('#onbYes').onclick=()=>{fin();openOnb(0)};
-  d.querySelector('#onbNo').onclick=()=>{fin();onbDone();if(AI_RELAY&&lsGet('verba-relay',null)===null)relayNotice()};
+  d.querySelector('#onbNo').onclick=()=>{fin();onbDone()};
 }
 function setupOnboarding(){
   $('onbNext').onclick=()=>{const st=ONB[onb.i];if(st.go)return st.go();if(onb.i>=ONB_LOGIN-1){onbDone();return}onbGo(onb.i+1)};
   $('onbBack').onclick=()=>{const st=ONB[onb.i];if(st.backTo!==undefined){onb.login=false;return onbGo(st.backTo)}onbGo(onb.i-1)};
   $('onbClose').onclick=()=>onbDone();
-  $('onb').addEventListener('close',()=>{lsSet(SITE.id+'-onboarded',true);if(lsGet('verba-relay',null)===null)lsSet('verba-relay',relayOn())});
+  $('onb').addEventListener('close',()=>lsSet(SITE.id+'-onboarded',true));
   $('kguide').addEventListener('click',()=>openOnb(0));
   // First visit: no key anywhere and not signed in.
   LAI.firstRun(()=>{
-    if(!lsGet(SITE.id+'-onboarded',false)&&!slots.some(x=>x.key)&&!acct.key){askOnb();return}
-    if(AI_RELAY&&lsGet('verba-relay',null)===null&&!$('onb').open)relayNotice();
+    if(!lsGet(SITE.id+'-onboarded',false)&&!slots.some(x=>x.key)&&!acct.key)askOnb();
   });
 }

@@ -8,8 +8,14 @@ const ctxOf=q=>{const e2l=q.mode==='e2l',vocab=[...new Set(q.tokens.map(t=>t.voc
   return{e2l,src:q.choice?q.line+' ('+q.cite+')':e2l?cap(q.en)+q.end:q.latin,model:q.choice?q.answer:e2l?q.latin:cap(q.en)+q.end,vocab}};
 async function aiGrade(q,answer){
   const c=ctxOf(q);
-  if(typeof localFirst==='function'&&localFirst(q)){try{q.aiTrace={provider:'AI on this device'};return await LAI.grade({...c,topic:q.topic&&q.topic.id},answer)}catch(e){if(!activeSlots().length)throw new Error('the local AI could not grade this: '+(e.message||'unknown error'))}}
-  AI_TRACE=null;const t=await aiChat(gradeMessages(c,answer));q.aiTrace=AI_TRACE?{...AI_TRACE,reply:t}:{reply:t};
+  const local=()=>LAI.grade({...c,topic:q.topic&&q.topic.id},answer);
+  if(typeof localFirst==='function'&&localFirst(q)){try{return await local()}catch(e){if(!activeSlots().length)throw new Error('the local AI could not grade this: '+(e.message||'unknown error'))}}
+  let t;
+  try{t=await aiChat(gradeMessages(c,answer),{local:false})}
+  catch(e){ // keys blocked or refused: the local AI grades instead, if it is on and downloaded
+    if(typeof localGradeable==='function'&&localGradeable(q)){try{return await local()}catch(x){}}
+    if(typeof localSlot==='function'&&localSlot())t=await LAI.ask(gradeMessages(c,answer),900); // other exercise types: a plain Qwen reply
+    else throw e}
   const j=parseJ(t);return{ok:j.correct===true,reason:String(j.reason||''),implied:j.correct===true&&typeof j.implied==='string'?j.implied.trim():'',typo:j.correct===true&&typeof j.typo==='string'?j.typo.trim():''};
 }
 // thinking is never picked by the AI: the site shows it while waiting for an AI reply.
@@ -22,9 +28,12 @@ const draftOf=()=>{const f=$('qbody').querySelector('input.full');return f?f.val
 async function aiAsk(q,question,draft,onLive){
   const c=ctxOf(q),after=checked;
   if(localMsgFirst()){try{return await LAI.askExercise(q,c,question,draft,after,onLive)}catch(e){if(!messageSlots().length)throw e}}
+  const viaLocal=()=>LAI.askExercise(q,c,question,draft,after,onLive);
   const hist=q.chat.filter(x=>!x.pending&&!x.err).map((x,i)=>`Q${i+1}${x.after?' (after submitting)':''} [answer box said: ${x.draft||'(empty)'}]: ${x.q}\nA${i+1}: ${x.a}${x.after?'':x.leading?' [judged too leading]':' [judged fine]'}${x.edit?` [you edited their answer to: ${x.edit}]`:''}`).join('\n')||'(none)';
   const user=`Course: ${COURSE[levelOf(q)]}\nExercise type: ${exerciseType(q,c)}\nSentence: ${c.src}\nCorrect answer: ${c.model}\nVocabulary shown to the student: ${c.vocab||'(none)'}\n${after?`Student's submitted answer: ${q.submitted||'(none)'}\nResult: ${q.result||''}\n`:`Student's current draft in the answer box: ${draft||'(empty)'}\n`}Earlier conversation about this exercise:\n${hist}\nNewest question: ${question}`;
-  const t=await aiChat([{role:'system',content:after?ASK_AFTER():askBefore(levelOf(q))},{role:'user',content:user}],{noGonka:true});
+  let t;
+  try{t=await aiChat([{role:'system',content:after?ASK_AFTER():askBefore(levelOf(q))},{role:'user',content:user}],{noGonka:true,local:false})}
+  catch(e){if(localMsgOk())return viaLocal();throw e} // keys blocked or refused: the local AI answers instead
   const moodOf=m=>MOODS[m]?m:'happy';
   if(after){try{const j=parseJ(t);return{a:String(j.reply||''),mood:moodOf(j.mood),latin:cleanG(j.latin),after:true}}catch(e){return{a:t.trim(),mood:'happy',after:true}}}
   const j=parseJ(t),edit=typeof j.edit==='string'&&j.edit.trim()&&!q.choice?j.edit.trim():null;
